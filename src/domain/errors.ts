@@ -5,7 +5,8 @@ export type DomainErrorCode =
   | 'INVALID_TRANSITION'
   | 'IDEMPOTENCY_KEY_REUSED'
   | 'IDEMPOTENCY_IN_PROGRESS'
-  | 'PSP_UNAVAILABLE';
+  | 'PSP_UNAVAILABLE'
+  | 'PSP_DECLINED';
 
 /** Base class for every business-rule violation. The HTTP layer maps `code` to a status. */
 export class DomainError extends Error {
