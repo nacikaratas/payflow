@@ -1,0 +1,20 @@
+-- outbox: 400069 rows, 40 unpublished
+-- partial index outbox_unpublished_idx: 16 kB   (primary key index: 8792 kB)
+EXPLAIN (ANALYZE, BUFFERS, COSTS OFF, TIMING OFF)
+SELECT * FROM outbox
+ WHERE published_at IS NULL
+ ORDER BY id
+ LIMIT 50
+ FOR UPDATE SKIP LOCKED;
+
+Limit (actual rows=40 loops=1)
+  Buffers: shared hit=43
+  ->  LockRows (actual rows=40 loops=1)
+        Buffers: shared hit=43
+        ->  Index Scan using outbox_unpublished_idx on outbox (actual rows=40 loops=1)
+              Filter: (published_at IS NULL)
+              Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=62
+Planning Time: 0.490 ms
+Execution Time: 0.067 ms
