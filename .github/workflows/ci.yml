@@ -20,7 +20,7 @@ jobs:
         run: npm run typecheck
       - name: Unit tests with coverage (domain >= 80%)
         run: npm run test:cov
-      - name: Integration tests (Testcontainers: PostgreSQL + Redis)
+      - name: "Integration tests (Testcontainers, PostgreSQL and Redis)"
         run: npx jest test/integration --runInBand
       - name: Build
         run: npm run build
