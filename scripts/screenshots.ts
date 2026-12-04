@@ -18,7 +18,7 @@ const DOCS = path.resolve(__dirname, '../docs');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-async function call<T = any>(method: string, p: string, body?: unknown, idem = false) {
+async function call<T = unknown>(method: string, p: string, body?: unknown, idem = false) {
   const res = await fetch(`${API}${p}`, {
     method,
     headers: {

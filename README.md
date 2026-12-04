@@ -112,7 +112,7 @@ curl -s -XPUT localhost:3000/psps/iyzisim/mode -H 'content-type: application/jso
 ```
 
 Amounts are integers in minor units (`12500` = 125.00 TRY). Local development without Docker for the app itself:
-`docker compose up db redis -d`, copy `.env.example` to `.env`, `npm i && npm run migrate && npm run dev`.
+`docker compose up db redis -d`, export the variables from `.env.example` into your shell, then `npm i && npm run migrate && npm run dev`.
 
 ## API overview
 
