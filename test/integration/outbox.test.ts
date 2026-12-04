@@ -71,22 +71,24 @@ describe('transactional outbox relay', () => {
     expect(Number(rows[0]?.n)).toBe(0);
   });
 
-  it('is atomic: if the queue is down nothing is marked published and no delivery survives', async () => {
+  it('enqueues only AFTER commit: when the queue is down, deliveries are durable and the sweeper recovers them', async () => {
     await seed();
     const queue = new RecordingQueue();
     queue.failNext = true;
     await expect(relayWith(queue).relayOnce()).rejects.toThrow('redis is down');
     const { rows } = await sql<{ pub: string; del: string }>`
       SELECT (SELECT count(*) FROM outbox WHERE published_at IS NOT NULL) pub,
-             (SELECT count(*) FROM webhook_deliveries) del`.execute(env.db);
-    expect(Number(rows[0]?.pub)).toBe(0);
-    expect(Number(rows[0]?.del)).toBe(0);
+             (SELECT count(*) FROM webhook_deliveries WHERE status = 'pending') del`.execute(
+      env.db,
+    );
+    expect(Number(rows[0]?.pub)).toBe(25); // the batch committed...
+    expect(Number(rows[0]?.del)).toBe(50); // ...with durable pending deliveries but no jobs
+    expect(queue.jobs).toHaveLength(0);
 
-    queue.failNext = false; // Redis is back: the same events flow through (at-least-once)
-    let published = 0;
-    for (let n = await relayWith(queue).relayOnce(); n > 0; n = await relayWith(queue).relayOnce())
-      published += n;
-    expect(published).toBe(EVENTS);
+    queue.failNext = false; // Redis is back: the sweeper hands the orphaned deliveries to the queue
+    await new Promise((r) => setTimeout(r, 20));
+    expect(await relayWith(queue, 500).requeueStalled()).toBe(50);
+    expect(queue.jobs).toHaveLength(50);
   });
 
   it('is idempotent on re-processing: UNIQUE(outbox_id, endpoint_id) prevents duplicate deliveries', async () => {

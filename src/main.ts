@@ -17,7 +17,7 @@ async function bootstrap(): Promise<void> {
   const relay = new OutboxRelay(new KyselyUnitOfWork(db), queue, {
     batchSize: config.OUTBOX_BATCH_SIZE,
     pollIntervalMs: config.OUTBOX_POLL_INTERVAL_MS,
-    stalledAfterMs: config.WEBHOOK_BACKOFF_CAP_MS + config.WEBHOOK_TIMEOUT_MS,
+    stalledAfterMs: config.STALLED_AFTER_MS,
   });
   if (config.RUN_RELAY) relay.start();
   if (config.RUN_WORKER) {

@@ -24,6 +24,7 @@ const schema = z.object({
   WEBHOOK_BACKOFF_BASE_MS: ms(2000),
   WEBHOOK_BACKOFF_CAP_MS: ms(300_000),
   WEBHOOK_TIMEOUT_MS: ms(5000),
+  STALLED_AFTER_MS: ms(30_000),
   WEBHOOK_CONCURRENCY: z.coerce.number().int().min(1).max(100).default(10),
   PSP_TIMEOUT_MS: ms(3000),
   BREAKER_FAILURE_THRESHOLD: z.coerce.number().int().min(1).default(3),

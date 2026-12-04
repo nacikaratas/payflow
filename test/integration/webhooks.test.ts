@@ -115,6 +115,20 @@ describe('webhook delivery (outbox -> BullMQ -> HTTP)', () => {
     expect((await http().post(`/webhook-deliveries/${dead.id}/retry`)).status).toBe(409); // no longer dead
   });
 
+  it('burst: 60 payments at once -> every event is delivered (regression: job picked up before commit)', async () => {
+    const before = (await deliveries('delivered')).length;
+    await Promise.all(Array.from({ length: 60 }, () => createPayment()));
+    await waitFor(() => receiver.received.length >= 60, 30_000);
+    await waitFor(async () => {
+      const s = (await http().get('/stats')).body;
+      return s.outbox.pending === 0 && s.queue.waiting === 0 && s.queue.active === 0;
+    });
+    const rows = await http().get('/webhook-deliveries').query({ limit: 500 });
+    const pending = (rows.body as { status: string }[]).filter((d) => d.status === 'pending');
+    expect(pending).toHaveLength(0);
+    expect((await deliveries('delivered')).length).toBeGreaterThanOrEqual(before);
+  });
+
   it('endpoint listing never leaks signing secrets', async () => {
     const list = (await http().get('/webhook-endpoints')).body as Record<string, unknown>[];
     expect(list.length).toBeGreaterThan(0);
